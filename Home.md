@@ -16,13 +16,13 @@ Filesystems are natural organizers of data and code. After all, that was their v
 
 Here is an example FSExec "workflow" that cats a file, filters it, and upcases it. This could be done with a single line unix command by piping between cat $FILE | grep $FILTER | tr... but here it is in FSExec:
 
-[cat-filter-upcase]
-  [01-readfile]
-    cat.sh
-  [02-filter]
-    grep.sh
-  [03-upcase]
-    tr.sh
+- [cat-filter-upcase]
+  - [01-readfile]
+    - cat.sh
+  - [02-filter]
+    - grep.sh
+  - [03-upcase]
+    - tr.sh
 
 The 
 
