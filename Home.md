@@ -1,4 +1,4 @@
-STATUS: Alpha
+STATUS: Alpha... I wrote an initial version of this on a contract, but it kind of sucked. This is a newer, better one hopefully for public consumption.
 
 FSExec is short for **F**ile**S**ystem **Exec**ution engine
 
@@ -66,6 +66,8 @@ Possible Use Cases
 
 - Test orchestration: setup, invoke, tear down
 - System administration tasks (I've cron'd an autorestart flow)
+- Extract/Transform/Load
+- data processing flows
 
 Other / TODO / planned features
 
