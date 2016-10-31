@@ -14,6 +14,8 @@ Represent the workflow in a directory structure and file system files.
 
 Filesystems are natural organizers of data and code. After all, that was their very purpose. UNIX, whose fundamental organizing concept is "the file", also provides lots of tools and OS facilities for them. So files and directory structures can be natural organizers of complex scripting tasks. Dare I say, perhaps even a bit "self-documenting" to some degree. 
 
+Example
+
 Here is an example FSExec "workflow" that cats a file, filters it, and upcases it. This could be done with a single line unix command by piping between cat $FILE | grep $FILTER | tr... but here it is in FSExec:
 
     [cat-filter-upcase]
@@ -36,6 +38,8 @@ Likewise [02-filter] and [03-upcase] are substep directories, each with a simple
 
 Note that this flow operates in the default mode of FSExec that does piped input/output between subtasks as they are executed, much like a UNIX pipe. There are (will be) other modes of executing substeps or entire flows if desired, such as forcing a substep to complete before passing it's output on to the next task.  
 
+Goals
+
 The goals of the project:
 
 - provide a natural way to reuse small scripts / commands / utilities in atomic units
@@ -45,19 +49,37 @@ The goals of the project:
 - orchestrate the execution without having to write code
 - allow the natural deployment of code via github, or heck, just FTP
 - using a configuration directory tree, provide facilities for naturally separating the core code from the environment/machine/host-specific configuration information. See "merging code, configuration, and input"
+- as usual for these things, be useful for simple examples, but "powerful" and "flexible". I apologize for using those over-abused weasel words...
+- be reasonably performant, but I'm not trying to beat raw UNIX pipe speed or compiled C++ code
 
 Unfortunately, I'm writing the first version for the JVM... it would be nice to do some more environment-optimized version, but it was written on the JVM... It does provide decent facilities for process management combined with relatively robust threading and I/O while being fairly cross-platform across UNIX environments. If this takes off in popularity, I'd be open to a rewrite in C++ or other languages if it provides better speed. 
 
+Merging Code, Configuration, and Input/Work/Ouput
 
+A generally good idea is to separate code from configuration and the input it processes. FSExec accomplishes this by providing the ability to give FSExec a configuration directory tree and an input directory as well as the "code" directory tree that has all the scripts. 
 
-A good idea is to separate the configuration from code in things like this. To this end, FSExec will support "merging" of directory trees: 
+The configuration directory tree contents are "merged/overlaid" with the code directory tree. The configuration directory tree then can provide host-specific or environment-specific (dev/test/prod) or whatever variation that would change where the code directory tree's scripts load input, how it processes it, etc. 
 
-- the code tree: a directory tree with all the execution code
-- the config tree (optional): a different (optional) directory tree that sets environment variables and execution-specific information that the code tree needs to do it's thing.
-- the input tree (optional): contains input data or execution-run specific info
+FSExec can also be invoked with an input directory location, and output directory location, and a work directory location. These and the configuration directory are not strictly required to run an FSExec flow, but they do structure the associated data needed by a well-formed FSExec flow. 
 
-This will help with using the same FSExec-organized processing script across different environments when being deployed.
+Possible Use Cases
 
-FSExec also tries to help glue together heterogenous execution utilities: command line, languages, programs, etc.
+- Test orchestration: setup, invoke, tear down
+- System administration tasks (I've cron'd an autorestart flow)
+
+Other / TODO / planned features
+
+- environment setup
+- execution modes: multithreaded Map/reduce or Fork/Join processing, sequential, piped
+- flow control: stop, jump, loop
+- invoke subflow (workflows have this)
+- error + finally
+- pre + post
+- exec / resume
+- exotic: auto-checkout flow from github before running
+- ..... multi-machine? jsch or other ssh remote processing
+- document useful tools
+- cool examples? 
+
 
 
