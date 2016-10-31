@@ -16,28 +16,39 @@ Filesystems are natural organizers of data and code. After all, that was their v
 
 Here is an example FSExec "workflow" that cats a file, filters it, and upcases it. This could be done with a single line unix command by piping between cat $FILE | grep $FILTER | tr... but here it is in FSExec:
 
-- [cat-filter-upcase]
-  - [01-readfile]
-    - cat.sh
-  - [02-filter]
-    - grep.sh
-  - [03-upcase]
-    - tr.sh
+    [cat-filter-upcase]
+      [01-readfile]
+        cat.sh
+      [02-filter]
+        grep.sh
+      [03-upcase]
+        tr.sh
 
-The 
+In the example above, []'s are used to indicate a file is a directory. Indentation / spacing indicates a file or directory is a child of the less-indented directory above it.
 
+[cat-filter-upcase] is the root containing directory of the workflow. 
 
+[01-readfile] is the subdirectory for step 1 of the workflow. The "01" both orders the step as the first substep of the workflow, and indicates to FSExec that this directory represents a substep. If there were other directories, like [lib] or [jar] that was needed for execution of the current step, that would be ignored by FSExec when it "compiled" the directory structure to determine the flow of tasks. 
 
+"cat.sh" is an executable shell file inside [01-readfile]. It just cat's a file to standard out
 
+Likewise [02-filter] and [03-upcase] are substep directories, each with a simple shell file that takes the input from the previous step, executes, and outputs the output. 
 
+Note that this flow operates in the default mode of FSExec that does piped input/output between subtasks as they are executed, much like a UNIX pipe. There are (will be) other modes of executing substeps or entire flows if desired, such as forcing a substep to complete before passing it's output on to the next task.  
 
-The goals:
+The goals of the project:
 
 - provide a natural way to reuse small scripts / commands / utilities in atomic units
 - compose those units into more complicated tasks
+- use the filesystem to more naturally represent the structure and document the function of a script
+- help naturally use / glue / orchestrate heterogenous execution environments, such as shell files, java programs, javascript programs, python, perl, ruby, etc. Use the strengths of each environment.
+- orchestrate the execution without having to write code
+- allow the natural deployment of code via github, or heck, just FTP
+- using a configuration directory tree, provide facilities for naturally separating the core code from the environment/machine/host-specific configuration information. See "merging code, configuration, and input"
+
+Unfortunately, I'm writing the first version for the JVM... it would be nice to do some more environment-optimized version, but it was written on the JVM... It does provide decent facilities for process management combined with relatively robust threading and I/O while being fairly cross-platform across UNIX environments. If this takes off in popularity, I'd be open to a rewrite in C++ or other languages if it provides better speed. 
 
 
-Lots of workflow engines also kind of do this, but they always become mired in ugly proprietary tools, super-ugly configuration / export files, and custom execution engines. Ok, the last one is kind of hard to avoid.
 
 A good idea is to separate the configuration from code in things like this. To this end, FSExec will support "merging" of directory trees: 
 
@@ -49,5 +60,4 @@ This will help with using the same FSExec-organized processing script across dif
 
 FSExec also tries to help glue together heterogenous execution utilities: command line, languages, programs, etc.
 
-Unfortunately, I'm writing the first version for the JVM... it would be nice to do some more environment-optimized version, but it was written on the JVM...
 
