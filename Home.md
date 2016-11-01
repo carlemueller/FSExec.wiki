@@ -36,7 +36,28 @@ In the example above, []'s are used to indicate a file is a directory. Indentati
 
 Likewise [02-filter] and [03-upcase] are substep directories, each with a simple shell file that takes the input from the previous step, executes, and outputs the output. 
 
-Note that this flow operates in the default mode of FSExec that does piped input/output between subtasks as they are executed, much like a UNIX pipe. There are (will be) other modes of executing substeps or entire flows if desired, such as forcing a substep to complete before passing it's output on to the next task.  
+Note that this flow operates in the default mode of FSExec that does sequential input/output between subtasks as they are executed. This is because you will typically use this for debugging/development/testing of flows. If you place a file named !FLOW_EXEC_PIPED! in the root of the flow, then the tasks will pipe output between the steps in a manner similar to unix pipes. 
+
+This is an example of the general filesystem-centric philosophy of FSExec. Control flags and configuration are also represented in trigger files and purpose-specific configuration files with naming conventions.
+
+Invoking Flows with Command Line Arguments
+
+Since FSExec is itself a command line tool, it has a couple of arguments that configure its behavior. However it is necessary to preserve the ability to pass command line arguments to the first step in the flow, as this is an important facility and pattern in UNIX. 
+
+To this end, the command line arguments to FSExec are a bit wordy and intended to be easily distinguished from the arguments used by the flow:
+
+    fsexec -fsexec <path_to_flow_root_dir> <remaining args to first step of flow>
+
+The fsexec arguments are filtered out from the overall argument list before passing the arg list to the first step of the flow. 
+
+    -fsexec - path to the base directory of the flow's code (required... hm maybe we can assume current dir)
+    -fsexec-work - path to the optional working direction (but you should almost always provide this)
+    -fsexec-config - path to the optional config base directory
+    -fsexec-input - path to the optional input base directory
+    -fsexec-output - path to the optional output base directory
+
+These arg names may be a bit too long, I might cut them down a bit
+
 
 Goals
 
